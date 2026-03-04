@@ -1,0 +1,823 @@
+/* ── Canvas ───────────────────────────────────── */
+.canvas {
+  --dock-height: 72px;
+  --focus-safe-top: clamp(12px, 2.4vh, 28px);
+  --focus-safe-bottom: calc(var(--dock-height) + clamp(12px, 2.4vh, 28px));
+  --focus-safe-x: clamp(12px, 2.5vw, 30px);
+  width: 100vw;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── React Flow Controls override ───────────────── */
+.controls {
+  left: auto !important;
+  right: 1.25rem !important;
+  bottom: 5.5rem !important;
+}
+
+:global(.react-flow__controls) {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-md) !important;
+  overflow: hidden;
+}
+
+:global(.react-flow__controls-button) {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border) !important;
+  fill: var(--text-secondary) !important;
+  color: var(--text-secondary) !important;
+}
+
+:global(.react-flow__controls-button:hover) {
+  background: var(--bg-elevated) !important;
+  fill: var(--accent) !important;
+}
+
+.storyBanner {
+  position: fixed;
+  top: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  width: min(560px, calc(100vw - 1.2rem));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+  padding: 0.65rem 0.75rem;
+}
+
+.storyBannerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.storyBadge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.storyProgress {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+.storyTitle {
+  margin-top: 0.26rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.storyCaption {
+  margin-top: 0.14rem;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.storyActions {
+  margin-top: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.storyActionBtn,
+.storyGhostBtn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  border-radius: 6px;
+  padding: 0.2rem 0.52rem;
+  cursor: pointer;
+}
+
+.storyActionBtn {
+  color: var(--bg-primary);
+  background: var(--accent);
+  border: 1px solid transparent;
+}
+
+.storyGhostBtn {
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+/* ── CENTER NODE ─────────────────────────────────── */
+.centerNode {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Layer 1: Outer breathing energy field */
+.centerOuter {
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  animation: breathe 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1);    opacity: 0.6; }
+  50%       { transform: scale(1.08); opacity: 1;   }
+}
+
+/* Layer 2: Rotating conic-gradient ring */
+.centerRotate {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0deg,
+    transparent 220deg,
+    var(--accent) 280deg,
+    var(--accent-hover) 320deg,
+    transparent 360deg
+  );
+  animation: rotate 20s linear infinite;
+  opacity: 0.45;
+  pointer-events: none;
+  mask: radial-gradient(farthest-side, transparent 84%, black 86%);
+  -webkit-mask: radial-gradient(farthest-side, transparent 84%, black 86%);
+}
+
+@keyframes rotate { to { transform: rotate(360deg); } }
+
+/* Layer 3: Solid outer ring border */
+.centerRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent-glow),
+    inset 0 0 24px var(--accent-glow);
+  pointer-events: none;
+}
+
+/* Layer 4: Inner core radial glow */
+.centerCore {
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(94,234,212,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Center text content */
+.centerContent {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  pointer-events: none;
+  max-width: 150px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Heartbeat dot */
+.centerDot {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+  margin-bottom: 0.2rem;
+  animation: heartbeat 2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 6px var(--success); }
+  40%       { transform: scale(1.35); box-shadow: 0 0 18px var(--success); }
+  60%       { transform: scale(1);    box-shadow: 0 0 6px var(--success); }
+  80%       { transform: scale(1.15); box-shadow: 0 0 12px var(--success); }
+}
+
+.centerName {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.centerRole {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--accent);
+  opacity: 0.8;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* ── PROJECT NODE ────────────────────────────────── */
+.projectNode {
+  width: 240px;
+  background: var(--node-bg);
+  border: 1px solid var(--node-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--node-shadow);
+  cursor: pointer;
+  position: relative;
+}
+
+/* Glow bloom on hover — handled by ::after */
+.projectNode::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 13px;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--node-accent, var(--accent));
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+.projectNode:hover::after {
+  opacity: 1;
+}
+
+.projectNode:hover {
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.5),
+    0 0 20px color-mix(in srgb, var(--node-accent, var(--accent)) 25%, transparent);
+}
+
+.projectAccent {
+  height: 3px;
+  background: var(--node-accent, var(--accent));
+  opacity: 0.85;
+}
+
+.projectContent {
+  padding: 1.1rem 1.2rem 1rem;
+}
+
+.projectIndex {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--node-accent, var(--accent));
+  opacity: 0.65;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.projectTitle {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+  line-height: 1.4;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.projectDesc {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+}
+
+.projectTags {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.projectTag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  padding: 0.15em 0.5em;
+  border-radius: 4px;
+  border: 1px solid var(--accent-glow);
+}
+
+.projectHint {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.63rem;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.projectNode:hover .projectHint { opacity: 1; }
+
+/* ── SKILL NODE ──────────────────────────────────── */
+.skillNode {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--node-bg);
+  border: 1px solid var(--node-border);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  box-shadow: var(--shadow-sm);
+  cursor: default;
+  white-space: nowrap;
+  position: relative;
+}
+
+.skillNode:hover {
+  border-color: var(--node-accent, var(--accent));
+  box-shadow:
+    0 0 0 1px var(--node-accent, var(--accent)),
+    0 0 12px color-mix(in srgb, var(--node-accent, var(--accent)) 30%, transparent);
+}
+
+.skillIcon {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.skillIconFallback {
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--node-accent, var(--accent));
+  background: var(--accent-subtle);
+  border-radius: 3px;
+}
+
+.skillLabel {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-primary);
+}
+
+/* Focused scene and de-emphasis */
+.canvasFocus :global(.react-flow__edges) {
+  transition: opacity 0.28s ease;
+}
+
+.nodeFocused {
+  z-index: 120;
+}
+
+.nodeDeEmphasized {
+  filter: saturate(0.65) blur(0.8px);
+}
+
+/* Shared expanded node UI */
+.expandedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.expandedLabel {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.focusCloseBtn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.22rem 0.55rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.focusCloseBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.expandedLoading {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+/* Project expanded view */
+.projectNodeExpanded {
+  width: clamp(320px, 78vw, 720px);
+  max-width: calc(100vw - var(--focus-safe-x) * 2);
+  max-height: calc(100dvh - var(--focus-safe-top) - var(--focus-safe-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.projectNodeExpanded .projectContent {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.projectExpanded {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.projectExpandedBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.expandedSection {
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+}
+
+.expandedSectionTitle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--accent-warm);
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.expandedMarkdown {
+  font-size: 0.72rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.expandedMarkdown p {
+  margin: 0 0 0.45rem;
+}
+
+.expandedMarkdown p:last-child {
+  margin-bottom: 0;
+}
+
+.expandedMarkdown pre {
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.65rem;
+}
+
+.expandedMarkdown code {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.archToggleRow {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.archToggleBtn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.16rem 0.5rem;
+  cursor: pointer;
+}
+
+.archToggleActive {
+  color: var(--text-primary);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.tradeoffRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.45rem;
+}
+
+.tradeoffSlider {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.tradeoffValue {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--accent);
+  min-width: 2.2rem;
+  text-align: right;
+}
+
+.tradeoffText {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Skill expanded view */
+.skillNodeTop {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skillNodeExpanded {
+  width: clamp(280px, 64vw, 520px);
+  max-width: calc(100vw - var(--focus-safe-x) * 2);
+  max-height: calc(100dvh - var(--focus-safe-top) - var(--focus-safe-bottom));
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  white-space: normal;
+  overflow: hidden;
+}
+
+.skillExpanded {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.2rem;
+}
+
+.skillExpandedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.skillRole {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--accent-warm);
+}
+
+.skillSummary {
+  font-size: 0.74rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.skillProjectsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.skillProjectsLabel {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+.skillProjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.skillProjectTag,
+.skillProjectTagMuted {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.skillProjectTag {
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.skillProjectTagMuted {
+  color: var(--text-muted);
+}
+
+/* Center expanded view */
+.centerNodeExpanded {
+  width: clamp(320px, 80vw, 720px);
+  max-width: calc(100vw - var(--focus-safe-x) * 2);
+  max-height: calc(100dvh - var(--focus-safe-top) - var(--focus-safe-bottom));
+  height: auto;
+  min-height: 280px;
+  border-radius: 14px;
+  border: 1px solid var(--node-border);
+  background: var(--bg-surface);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+  padding: 0.9rem;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.centerExpanded {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.2rem;
+}
+
+.centerExpandedTop {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.centerExpandedAvatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.centerExpandedName {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.03rem;
+  color: var(--text-primary);
+}
+
+.centerExpandedRole {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.centerStatusRow {
+  margin-top: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.centerStatusText {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+  color: var(--success);
+}
+
+.centerExpandedBio {
+  border-left: 2px solid var(--accent);
+  padding-left: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.centerExpandedBio p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.centerContactBtn {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .storyBanner {
+    top: 0.6rem;
+    padding: 0.55rem 0.6rem;
+  }
+
+  .projectNodeExpanded {
+    width: min(95vw, 560px);
+  }
+
+  .skillNodeExpanded {
+    width: min(94vw, 520px);
+  }
+
+  .centerNodeExpanded {
+    width: min(95vw, 560px);
+  }
+}
+
+@media (min-width: 481px) and (max-width: 767px) {
+  .projectNodeExpanded {
+    width: min(92vw, 620px);
+  }
+
+  .skillNodeExpanded {
+    width: min(88vw, 520px);
+  }
+
+  .centerNodeExpanded {
+    width: min(92vw, 620px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .projectNodeExpanded {
+    width: min(86vw, 680px);
+  }
+
+  .skillNodeExpanded {
+    width: min(70vw, 500px);
+  }
+
+  .centerNodeExpanded {
+    width: min(86vw, 680px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .projectNodeExpanded {
+    width: min(76vw, 700px);
+  }
+
+  .skillNodeExpanded {
+    width: min(56vw, 500px);
+  }
+
+  .centerNodeExpanded {
+    width: min(76vw, 700px);
+  }
+}

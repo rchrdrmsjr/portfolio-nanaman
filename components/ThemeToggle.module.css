@@ -1,0 +1,29 @@
+.toggle {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: none;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+
+.toggle:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  transform: scale(1.05);
+}
+
+.icon {
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.3s ease;
+  display: block;
+}
+
+.toggle:hover .icon {
+  transform: rotate(15deg);
+}

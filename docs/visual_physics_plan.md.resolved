@@ -1,0 +1,242 @@
+# Visual Physics Upgrade — From Diagram to Living System
+
+> **The problem in one line:** It looks like a React Flow demo. It needs to feel like an energy network.
+
+---
+
+## Upgrade 1 — Energy Edges (Lines Feel Alive)
+
+**Current:** Straight SVG paths, uniform width, flat dash animation.
+**Target:** Curved energy cables with gradient pulse.
+
+### What changes in [AnimatedEdge.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/AnimatedEdge.tsx):
+
+| Property | Before | After |
+|---|---|---|
+| Path type | `getStraightPath()` | `getBezierPath()` with curvature offset |
+| Stroke | Flat color, 1.5px | **Gradient stroke** (`linearGradient` in SVG `<defs>`) fading from transparent → teal → transparent |
+| Animation | `stroke-dashoffset` loop | Gradient `offset` animation (smooth energy pulse traveling the full path, not choppy dashes) |
+| Bloom | None | Duplicate path behind at 3x blur + 30% opacity (glow layer) |
+| Thickness | Uniform 1.5px | **2px** for project-to-YOU edges, **1px** for skill edges (visual hierarchy) |
+
+### Implementation:
+
+```tsx
+// Key: Use SVG <linearGradient> with animated stops
+<defs>
+  <linearGradient id={`edge-grad-${id}`}>
+    <stop offset="0%"   stopColor="transparent" />
+    <stop offset="50%"  stopColor="var(--accent)" />
+    <stop offset="100%" stopColor="transparent" />
+  </linearGradient>
+</defs>
+
+// Animate the gradient with CSS:
+// transform: translateX(-100% → 100%) on a clipPath
+```
+
+#### [MODIFY] [AnimatedEdge.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/AnimatedEdge.tsx) — rewrite with bezier + gradient pulse + glow layer
+
+---
+
+## Upgrade 2 — Reactor Core Node (Center Has Depth)
+
+**Current:** Flat div with CSS glow.
+**Target:** Layered radial core that breathes.
+
+### Layer Stack (outermost → innermost):
+
+| Layer | What | Animation |
+|---|---|---|
+| **Outer field** | 240px circle, ultra-faint radial gradient (teal → transparent at 70%) | Breathing scale `1.0 → 1.03 → 1.0` over 4s |
+| **Rotating ring** | `conic-gradient(transparent 70%, teal 100%)` on a ring pseudo-element | `rotate(0deg → 360deg)` over 20s, linear |
+| **Inner border** | 2px solid teal, 160px circle | Static, subtle shadow |
+| **Core glow** | `radial-gradient(circle, rgba(94,234,212,0.08) 0%, transparent 60%)` | Subtle pulse 3s |
+| **Center dot** | 6px teal circle | Heartbeat pulse: scale `1 → 1.4 → 1` over 2s |
+
+### Rules:
+- No neon spam. All glows below `0.25` opacity max.
+- Rotating ring at `0.4` opacity — barely perceptible.
+- The effect is _felt_, not _seen_.
+
+#### [MODIFY] [CenterNode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/CenterNode.tsx) — add layered pseudo-elements
+#### [MODIFY] [SystemMap.module.css](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.module.css) — add `.centerOuter`, `.centerRotate`, `.centerDot` with animations
+
+---
+
+## Upgrade 3 — Physics Layout (Nodes Push Each Other)
+
+**Current:** Hand-placed static coordinates.
+**Target:** `d3-force` simulation that settles into organic positions.
+
+### How it works:
+
+1. Define initial node positions (same as current STATIC_NODES)
+2. On mount, run `d3-force` simulation with:
+   - **Center force** → pulls YOU node to (0,0)
+   - **Charge force** → nodes repel each other (strength: `-120`)
+   - **Link force** → edges act as springs (distance: `180` for projects, `140` for skills)
+   - **Collision force** → prevents overlap (radius based on node type)
+3. Simulation runs ~100 ticks, then settles
+4. Final positions fed to React Flow's `setNodes()`
+
+### On hover:
+- Increase the charge of the hovered node temporarily (+50)
+- Connected nodes pull closer, unconnected push slightly further
+- Runs 20 ticks of re-simulation → positions animate via Framer Motion springs
+
+### Dependency:
+```
+npm install d3-force @types/d3-force
+```
+
+#### [NEW] `hooks/useForceLayout.ts` — d3-force simulation hook
+#### [MODIFY] [SystemMap.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.tsx) — use `useForceLayout` instead of static positions
+
+---
+
+## Upgrade 4 — Spring Hover Physics on Nodes
+
+**Current:** CSS `transform: scale + translateY` on hover.
+**Target:** Framer Motion spring-based scale + glow intensification.
+
+### On each node wrapper:
+
+```tsx
+<motion.div
+  whileHover={{ scale: 1.05 }}
+  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+>
+  <NodeContent />
+</motion.div>
+```
+
+### On hover:
+- Node: `scale: 1 → 1.05`, spring physics (slight overshoot)
+- Node border: glow grows (CSS variable swap)
+- Connected edges: glow intensity increases
+- Unconnected edges: fade to `opacity: 0.15`
+- Unconnected nodes: fade to `opacity: 0.4`
+
+#### [MODIFY] [ProjectNode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/ProjectNode.tsx), [SkillNode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SkillNode.tsx) — wrap in `motion.div`
+#### [MODIFY] [SystemMap.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.tsx) — add `onNodeMouseEnter`/`Leave` handlers to control edge/node dimming
+
+---
+
+## Upgrade 5 — Parallax Depth (Mouse-Driven)
+
+**Current:** Everything on one Z-plane.
+**Target:** 3-layer parallax from mouse position.
+
+### Layers:
+
+| Layer | Content | Mouse response |
+|---|---|---|
+| **Back** | React Flow dot grid background | Moves **5%** of mouse offset |
+| **Mid** | Edge lines | Moves **15%** of mouse offset |
+| **Front** | Nodes | Moves **0%** (anchored, reference point) |
+
+### Implementation:
+
+```tsx
+// On mousemove, calculate offset from center:
+const offsetX = ((mouseX / windowWidth) - 0.5) * 2;  // -1 to 1
+const offsetY = ((mouseY / windowHeight) - 0.5) * 2;
+
+// Apply to background layer:
+backgroundRef.style.transform = `translate(${offsetX * 8}px, ${offsetY * 6}px)`;
+```
+
+Max shift: **8px horizontal, 6px vertical**. Barely perceptible. Creates depth.
+
+#### [NEW] `hooks/useParallax.ts` — tracks mouse position, returns layer transforms
+#### [MODIFY] [SystemMap.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.tsx) — apply parallax transforms to React Flow viewport layers
+
+---
+
+## Upgrade 6 — Intelligent Edge Highlighting
+
+**Current:** All edges look the same at all times.
+**Target:** Cognitive hierarchy — hover reveals relationships.
+
+### Logic:
+
+```
+When hovering node X:
+  1. Find all edges where source === X OR target === X
+  2. Those edges → full opacity, glow, thicker stroke
+  3. Connected node IDs → full opacity, slight scale bump
+  4. ALL other edges → opacity: 0.12
+  5. ALL other nodes → opacity: 0.35
+  6. On mouse leave → everything returns to default (spring transition)
+```
+
+### State management:
+
+```tsx
+const [highlightedNodeId, setHighlightedNodeId] = useState<string | null>(null);
+
+// Derive:
+const connectedIds = useMemo(() => {
+  if (!highlightedNodeId) return new Set<string>();
+  return new Set(
+    edges
+      .filter(e => e.source === highlightedNodeId || e.target === highlightedNodeId)
+      .flatMap(e => [e.source, e.target])
+  );
+}, [highlightedNodeId, edges]);
+```
+
+Pass `dimmed` prop to nodes/edges. Apply via CSS: `.dimmed { opacity: 0.3; transition: opacity 0.3s; }`
+
+#### [MODIFY] [SystemMap.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.tsx) — add highlight state + onNodeMouseEnter/Leave
+#### [MODIFY] All node components — accept + apply `dimmed` prop
+#### [MODIFY] [AnimatedEdge.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/AnimatedEdge.tsx) — accept `highlighted`/`dimmed` state, adjust glow
+
+---
+
+## Upgrade 7 — Organic Asymmetry
+
+**Current:** Positions feel gridded and symmetric.
+**Target:** Natural, imperfect spacing.
+
+### Changes:
+- Add **±15–30px jitter** to initial positions before d3-force runs
+- Vary node distances from center (projects: 280–380px, skills: 180–260px)
+- Rotate the overall layout ~12° off-axis
+- Slight random rotation (±3°) on skill nodes via CSS `transform: rotate()`
+
+This is **free** once d3-force is active — the simulation naturally creates organic clustering.
+
+---
+
+## Execution Order
+
+| Phase | What | Impact |
+|---|---|---|
+| **A** | Energy edges (bezier + gradient + glow) | 🔥 Immediate visual upgrade |
+| **B** | Reactor center node (layered CSS) | 🔥 Focal point upgrade |
+| **C** | Intelligent highlighting (hover dimming) | 🧠 UX clarity |
+| **D** | Spring hover physics (Framer Motion) | ✨ Tactile feel |
+| **E** | Parallax depth layers | 🌊 Spatial realism |
+| **F** | d3-force layout + organic jitter | 🧬 Alive positioning |
+
+> [!IMPORTANT]
+> **Phases A–D are CSS + React changes to existing files.** No new heavy dependencies.
+> **Phase E** is a lightweight mouse-tracking hook (~30 lines).
+> **Phase F** requires `d3-force` (~40KB gzipped) — the heaviest addition. Can be deferred if performance is a concern.
+
+---
+
+## Files Changed
+
+| File | Action | Phase |
+|---|---|---|
+| [AnimatedEdge.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/AnimatedEdge.tsx) | **Rewrite** — bezier + gradient pulse + glow | A |
+| [CenterNode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/CenterNode.tsx) | **Rewrite** — layered rings + rotating conic gradient | B |
+| [SystemMap.module.css](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.module.css) | **Update** — center layers, dimming states, parallax | A–F |
+| [ProjectNode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/ProjectNode.tsx) | **Update** — motion.div wrapper, dimmed prop | C, D |
+| [SkillNode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SkillNode.tsx) | **Update** — motion.div wrapper, dimmed prop | C, D |
+| [SystemMap.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/SystemMap/SystemMap.tsx) | **Update** — highlight state, hover handlers, parallax, force layout | C–F |
+| [NEW] `hooks/useParallax.ts` | **Create** — mouse position tracker | E |
+| [NEW] `hooks/useForceLayout.ts` | **Create** — d3-force simulation | F |

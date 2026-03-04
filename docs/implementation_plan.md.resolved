@@ -1,0 +1,350 @@
+# The System Map Portfolio — v2
+
+> **Philosophy:** "This portfolio is a living system diagram. Not a page — a map. Not a list — a graph. Everything connects."
+
+Richard's portfolio is a single interactive canvas. You don't scroll through sections. You **explore a network** of interconnected nodes — skills, projects, ideas — all radiating from a central identity node. Clicking a project doesn't open a card. It opens a **full case study**. Live metrics aren't decoration — they're proof.
+
+---
+
+## Design Philosophy
+
+### What we're killing
+
+| Old Pattern | Why it dies |
+|---|---|
+| Vertical scroll stack | Predictable, passive. Everyone does it. |
+| Hero section with terminal | Cool in 2024, wallpaper now. |
+| Skill logo grid | Lists things. Proves nothing. |
+| Project card grid | Thumbnails ≠ competence. |
+| Ghost code background | Decorative, no meaning. |
+| Custom cursor with labels | Impressive but cosmetic. |
+| Indigo + Navy + glassmorphism | The "Stripe clone" default. |
+
+### What replaces it
+
+| New Pattern | Why it works |
+|---|---|
+| **Interactive node graph** | Shows how you think — in systems, not lists |
+| **Case study deep-dives** | Proves you can build, not just list tech |
+| **Live GitHub metrics** | Real-time credibility — not typed numbers |
+| **Earth tones** | Immediately distinct from every dev portfolio |
+| **Relationships over categories** | Click "Laravel" → see every project + concept that uses it |
+| **Spatial exploration** | Users remember experiences, not pages |
+
+---
+
+## Color System — "Warm Charcoal"
+
+| Token | Dark Mode | Light Mode | Usage |
+|---|---|---|---|
+| `--bg-primary` | `#1C1917` (charcoal) | `#FAF9F6` (warm white) | Canvas background |
+| `--bg-surface` | `#292524` (warm dark) | `#FFFFFF` | Panels, case study bg |
+| `--bg-elevated` | `#3B3835` | `#F5F0EB` | Hover states, popups |
+| `--text-primary` | `#E7E5E4` (warm light) | `#1C1917` | Main text |
+| `--text-secondary` | `#A8A29E` (stone) | `#57534E` | Body text |
+| `--text-muted` | `#78716C` | `#A8A29E` | Captions |
+| `--accent` | `#5EEAD4` (teal) | `#0D9488` | Nodes, links, active |
+| `--accent-warm` | `#D4A574` (warm sand) | `#B8860B` | Secondary accent, highlights |
+| `--edge-line` | `rgba(94,234,212,0.15)` | `rgba(13,148,136,0.2)` | Node connection lines |
+| `--node-glow` | `rgba(94,234,212,0.25)` | `rgba(13,148,136,0.15)` | Active node glow |
+| `--success` | `#4ADE80` | `#16A34A` | GitHub green, live stats |
+| `--danger` | `#FB7185` | `#E11D48` | Error states |
+
+> [!NOTE]
+> The teal accent (`#5EEAD4`) against charcoal is unexpected. Most dev portfolios use indigo or blue. This reads "engineer who cares about craft" — not "another Vercel clone."
+
+---
+
+## Typography
+
+| Element | Font | Weight | Why |
+|---|---|---|---|
+| Headings, UI labels | **Space Grotesk** | 500–700 | Geometric, technical, but warmer than mono |
+| Body text | **Inter** | 400–500 | Readability. Stays out of the way. |
+| Code, metrics, data | **IBM Plex Mono** | 400–500 | IBM's engineering heritage. Distinct from JetBrains. |
+
+---
+
+## Architecture — What the User Sees
+
+### View 1: The Map (Landing)
+
+The entire viewport is a dark canvas. No hero. No greeting. Just: the system.
+
+```
+                    [Laravel]
+                      |
+          [RZ CRM]----+----[REST APIs]
+            |                  |
+   [MySQL]--+      [ YOU ]----+----[Supabase]
+                    /    \
+          [Next.js]+      +[TypeScript]
+            |                  |
+     [Portfolio]----+----[CSS Modules]
+                    |
+              [OJT Journal]----[Vue.js]
+```
+
+**Center node:** Richard M. Ramos Jr — your name, role, and a pulsing "available" indicator. Largest node.
+
+**Project nodes:** 3 larger nodes (RZ CRM, Portfolio, OJT Journal) positioned around you. Each has a title, a colored ring, and a subtle glow animation.
+
+**Skill/tech nodes:** Smaller nodes (Laravel, Next.js, TypeScript, etc.) that connect to whichever projects use them. Lines animate with a flowing particle/dash effect.
+
+**Interaction:**
+- Hover a project node → all connected tech nodes light up. Unconnected nodes dim. Lines glow.
+- Hover a tech node → all projects using it light up.
+- Click a project node → the map smoothly zooms/transitions into a **full case study view** (View 2).
+- Click `YOU` center node → an about panel slides in from the right.
+- Subtle pan/zoom allowed (mouse drag or scroll wheel). Not required — map fits viewport by default.
+
+**Bottom dock:** A minimal bar at the bottom with:
+- Theme toggle (☀/☾)
+- GitHub activity spark (tiny green heatmap, live)
+- `Cmd+K` shortcut hint → opens a command palette for keyboard-driven exploration
+
+**Library:** React Flow (MIT, purpose-built for interactive node graphs) — handles zoom, pan, edges, layouts. No Three.js overhead.
+
+---
+
+### View 2: Case Study (Project Deep-Dive)
+
+When a project node is clicked, the map zooms into that node and a full-screen panel opens. This is **not a card** — it's a complete engineering narrative.
+
+Structure follows a research paper:
+
+```
+── Problem ─────────────────────────────
+   What needed building and why.
+
+── Constraints ─────────────────────────
+   Budget, timeline, tech limits, team size.
+
+── Architecture ────────────────────────
+   System diagram (rendered as a mini React Flow graph).
+   Database schema snippet.
+   API structure overview.
+
+── Tradeoffs ───────────────────────────
+   Decisions made and why.
+   "I chose X over Y because..."
+
+── Implementation ──────────────────────
+   Key code snippets with explanation.
+   Not full files — surgical highlights.
+
+── Results ─────────────────────────────
+   Metrics if available. Outcomes.
+   Screenshots (placeholder for now).
+
+── Stack ───────────────────────────────
+   Not a logo grid — a dependency tree.
+   Shows which tech served which purpose.
+```
+
+**Navigation:** A "← Back to Map" button or escape key returns to the graph view with a reverse zoom animation.
+
+**Data source:** Supabase `projects` table (keep existing schema) + new `case_studies` table for rich content.
+
+---
+
+### View 3: About Panel (Slide-In)
+
+Clicking the center "YOU" node opens a right-side panel (not a full page).
+
+Contains:
+- Name, title, location
+- 3-paragraph bio (keep existing text, refine later)
+- Current status badge: `🟢 Open to opportunities`
+- **Live GitHub stats** (fetched from GitHub API):
+  - Contribution count this year
+  - Most used languages (bar chart)
+  - Latest commit timestamp
+  - Public repos count
+- Contact info: email, LinkedIn, GitHub (links, not a form)
+- CV download link
+
+---
+
+### View 4: Contact Modal
+
+Triggered by:
+- Clicking a "Contact" button in the about panel
+- Typing `contact` in the command palette
+- A subtle "Hire" node on the graph edge
+
+Same Supabase-backed form as before. 3 fields (name, email, message). Terminal-style `>` labels. Submit to `messages` table.
+
+Opens as a centered modal overlay, not a full section.
+
+---
+
+### Command Palette (`Cmd+K`)
+
+A VS Code-style search overlay. Type to jump anywhere:
+
+| Input | Action |
+|---|---|
+| `crm` or `rz` | Opens RZ CRM case study |
+| `laravel` | Highlights Laravel node + all connected projects |
+| `about` | Opens about panel |
+| `contact` or `hire` | Opens contact modal |
+| `theme` | Toggles dark/light mode |
+| `github` | Opens GitHub profile |
+
+**Library:** `cmdk` by Pacocoursey (the same lib behind Vercel, Linear, Raycast command palettes). Lightweight, accessible.
+
+---
+
+## Supabase Schema Updates
+
+### Keep existing tables:
+
+- `projects` — title, description, tags, urls, order
+- `messages` — name, email, message, read
+
+### New table: `case_studies`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `project_id` | uuid FK → projects | One case study per project |
+| `problem` | text | What needed building |
+| `constraints` | text | Limitations, team size |
+| `architecture` | text | System design description |
+| `tradeoffs` | text | Key decisions made |
+| `implementation` | text | Code highlights (markdown) |
+| `results` | text | Outcomes, metrics |
+| `created_at` | timestamp | |
+
+### New table: `graph_nodes`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `label` | text | Display name ("Laravel", "RZ CRM") |
+| `type` | text | `project`, `skill`, `concept` |
+| `x` | float | Initial x position on graph |
+| `y` | float | Initial y position on graph |
+| `color` | text | Hex accent color |
+| `icon_url` | text | Devicon SVG URL (for skill nodes) |
+
+### New table: `graph_edges`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `source_id` | uuid FK → graph_nodes | |
+| `target_id` | uuid FK → graph_nodes | |
+| `label` | text | Optional edge label |
+
+> [!IMPORTANT]
+> The graph structure lives in Supabase, not hardcoded. This means Richard can add projects + skills later just by inserting rows — the graph auto-updates. No code change needed.
+
+---
+
+## Technical Stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| Framework | **Next.js 14** (App Router) | Keep existing setup |
+| Language | **TypeScript** | Keep existing |
+| Graph Engine | **React Flow** | Purpose-built for node graphs. MIT. Handles zoom, pan, edges, minimap. |
+| Command Palette | **cmdk** | Used by Vercel, Linear. Tiny. |
+| Case Study Markdown | **react-markdown** + **rehype-highlight** | Render case study text with code highlighting |
+| Animations | **Framer Motion** | View transitions (map → case study → back). Spring physics. |
+| GitHub API | **REST fetch** | `/users/{user}/events`, `/users/{user}` endpoints |
+| Styling | **CSS Modules** (vanilla CSS) | Keep existing approach |
+| Backend | **Supabase** | Keep existing |
+| Deployment | **Vercel** | Keep existing |
+| Fonts | Google Fonts (Space Grotesk, Inter, IBM Plex Mono) | |
+
+---
+
+## Project Structure (Updated)
+
+```
+sawa-nako/
+├── app/
+│   ├── globals.css              ← New design tokens (earth tones)
+│   ├── layout.tsx               ← Updated fonts + metadata
+│   └── page.tsx                 ← Just renders <SystemMap />
+├── components/
+│   ├── SystemMap/
+│   │   ├── SystemMap.tsx        ← React Flow canvas + nodes + edges
+│   │   ├── SystemMap.module.css
+│   │   ├── CenterNode.tsx       ← The "YOU" node
+│   │   ├── ProjectNode.tsx      ← Project node (clickable)
+│   │   ├── SkillNode.tsx        ← Tech/skill node
+│   │   └── AnimatedEdge.tsx     ← Custom edge with flowing animation
+│   ├── CaseStudy/
+│   │   ├── CaseStudy.tsx        ← Full case study view
+│   │   ├── CaseStudy.module.css
+│   │   └── CaseStudySection.tsx ← Reusable section block
+│   ├── AboutPanel/
+│   │   ├── AboutPanel.tsx       ← Slide-in right panel
+│   │   ├── AboutPanel.module.css
+│   │   └── GitHubStats.tsx      ← Live GitHub metrics
+│   ├── ContactModal/
+│   │   ├── ContactModal.tsx     ← Supabase contact form modal
+│   │   └── ContactModal.module.css
+│   ├── CommandPalette/
+│   │   ├── CommandPalette.tsx   ← cmdk-powered search
+│   │   └── CommandPalette.module.css
+│   ├── BottomDock/
+│   │   ├── BottomDock.tsx       ← Theme toggle + GitHub spark + Cmd+K hint
+│   │   └── BottomDock.module.css
+│   └── ThemeToggle.tsx          ← Keep existing
+├── hooks/
+│   ├── useTheme.ts              ← Keep existing
+│   └── useGitHubStats.ts        ← Fetch GitHub API
+├── lib/
+│   └── supabase.ts              ← Keep existing + add new types
+├── .env.local                   ← Add GITHUB_USERNAME
+└── next.config.ts
+```
+
+---
+
+## What We Keep vs. Scrap
+
+| Keep | Scrap |
+|---|---|
+| [lib/supabase.ts](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/lib/supabase.ts) (client + types) | [Navbar.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/Navbar.tsx) + CSS |
+| [hooks/useTheme.ts](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/hooks/useTheme.ts) | [Hero.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/Hero.tsx) + CSS |
+| [ThemeToggle.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/ThemeToggle.tsx) + CSS | [About.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/About.tsx) + CSS |
+| [.env.local](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/.env.local) config | [Skills.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/Skills.tsx) + CSS |
+| [next.config.ts](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/next.config.ts) (update) | [Projects.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/Projects.tsx) + CSS |
+| [layout.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/app/layout.tsx) (update fonts/meta) | [Contact.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/Contact.tsx) + CSS (rebuild as modal) |
+| Supabase `projects` table | [Footer.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/Footer.tsx) + CSS |
+| Supabase `messages` table | [CustomCursor.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/CustomCursor.tsx) + CSS |
+| | [GhostCode.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/GhostCode.tsx) + CSS |
+| | [TerminalLog.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/TerminalLog.tsx) + CSS |
+| | [ScrollProgress.tsx](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/components/ScrollProgress.tsx) + CSS |
+| | [useMagneticEffect.ts](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/hooks/useMagneticEffect.ts) |
+| | [useScrollAnimation.ts](file:///c:/Users/merly/OneDrive/Desktop/portfolio-ni-rr/sawa-nako/hooks/useScrollAnimation.ts) |
+
+---
+
+## Verification Plan
+
+### Visual
+1. Graph renders with correct node positions, labels, and edges
+2. Hover interactions: connected nodes highlight, others dim
+3. Zoom/pan works smoothly
+4. Case study transition animates cleanly
+5. About panel slides in/out
+6. Command palette opens on `Cmd+K` and filters correctly
+7. Mobile: graph auto-layouts into a simplified vertical list (React Flow handles this)
+
+### Functional
+1. Graph data loads from Supabase `graph_nodes` + `graph_edges`
+2. Case study content loads from Supabase `case_studies`
+3. Contact form submits to Supabase `messages`
+4. GitHub stats fetch and display correctly
+5. Theme toggle persists across sessions
+
+### Performance
+1. React Flow renders smoothly with ~20 nodes
+2. No layout shift on load
+3. Lighthouse: 90+ performance, 100 accessibility
